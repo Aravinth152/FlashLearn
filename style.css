@@ -1,0 +1,126 @@
+ body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(160deg, #eaf4e2, #f6fbf3);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .container {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  h2 {
+    text-align: center;
+    color: #1b4d2a;
+    margin-bottom: 20px;
+  }
+
+  button {
+    border: none;
+    padding: 8px 14px;
+    margin: 5px 0;
+    border-radius: 10px;
+    background: #d6f0da;
+    color: #1b4d2a;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    background: #b7e4bb;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .item {
+    background: #f1f9f1;
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    transition: transform 0.2s;
+  }
+
+  .item:hover {
+    transform: scale(1.02);
+  }
+
+  .item .edit-delete {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    display: flex;
+    gap: 5px;
+  }
+
+  .item .edit-delete button {
+    padding: 4px 8px;
+    font-size: 12px;
+    background: #dcefdc;
+  }
+
+  .top-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+  }
+
+  .flashcard {
+    background: #f1f9f1;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 10px 0;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100px;
+  }
+
+  .flashcard-question {
+    font-weight: 600;
+    color: #2b4e34;
+  }
+
+  .flashcard-answer {
+    display: none;
+    margin-top: 10px;
+    color: #1b4d2a;
+  }
+
+  .flashcard.flipped .flashcard-answer {
+    display: block;
+  }
+
+  .flashcard.flipped .flashcard-question {
+    display: none;
+  }
+
+  .flashcard .edit-delete {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .flashcard .edit-delete button {
+    padding: 4px 8px;
+    font-size: 12px;
+    background: #dcefdc;
+  }

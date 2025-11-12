@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashLearn</title>
+</head>
+<link rel="stylesheet" href="style.css">
+<body>
+
+<div class="container">
+  <!-- SUBJECTS PAGE -->
+  <div id="subjectsPage">
+    <h2>📚 FlashLearn — Subjects</h2>
+    <div id="subjectsList"></div>
+    <button onclick="addSubject()">+ Add Subject</button>
+  </div>
+
+  <!-- CHAPTERS PAGE -->
+  <div id="chaptersPage" class="hidden">
+    <div class="top-buttons">
+      <button onclick="goHome()">🏠 Home</button>
+      <button onclick="addChapter()">+ Add Chapter</button>
+    </div>
+    <h2 id="subjectTitle">Chapters</h2>
+    <div id="chaptersList"></div>
+  </div>
+
+  <!-- FLASHCARDS PAGE -->
+  <div id="flashcardsPage" class="hidden">
+    <div class="top-buttons">
+      <button onclick="showChapters()">← Chapters</button>
+      <button onclick="addFlashcard()">+ Add Flashcard</button>
+    </div>
+    <h2 id="chapterTitle">Flashcards</h2>
+    <div id="flashcardsList"></div>
+  </div>
+</div>
+<script>
+    let subjects = JSON.parse(localStorage.getItem("flashlearnData")) || [];
+  let currentSubjectIndex = null;
+  let currentChapterIndex = null;
+
+  const subjectsPage = document.getElementById("subjectsPage");
+  const chaptersPage = document.getElementById("chaptersPage");
+  const flashcardsPage = document.getElementById("flashcardsPage");
+  const subjectsList = document.getElementById("subjectsList");
+  const chaptersList = document.getElementById("chaptersList");
+  const flashcardsList = document.getElementById("flashcardsList");
+
+  function saveData() {
+    localStorage.setItem("flashlearnData", JSON.stringify(subjects));
+  }
+
+  // -------- SUBJECTS ----------
+  function renderSubjects() {
+    subjectsList.innerHTML = "";
+    subjects.forEach((subj, i) => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <span>${subj.name}</span>
+        <div class="edit-delete">
+          <button onclick="editSubject(${i}); event.stopPropagation();">Edit</button>
+          <button onclick="deleteSubject(${i}); event.stopPropagation();">Delete</button>
+        </div>
+      `;
+      div.onclick = () => openSubject(i);
+      subjectsList.appendChild(div);
+    });
+  }
+
+  function addSubject() {
+    const name = prompt("Enter subject name:");
+    if (name) {
+      subjects.push({ name, chapters: [] });
+      saveData();
+      renderSubjects();
+    }
+  }
+
+  function editSubject(i) {
+    const newName = prompt("Edit subject name:", subjects[i].name);
+    if (newName) {
+      subjects[i].name = newName;
+      saveData();
+      renderSubjects();
+    }
+  }
+
+  function deleteSubject(i) {
+    if (confirm("Delete this subject and all its data?")) {
+      subjects.splice(i, 1);
+      saveData();
+      renderSubjects();
+    }
+  }
+
+  // -------- CHAPTERS ----------
+  function openSubject(index) {
+    currentSubjectIndex = index;
+    document.getElementById("subjectTitle").textContent = subjects[index].name + " — Chapters";
+    subjectsPage.classList.add("hidden");
+    chaptersPage.classList.remove("hidden");
+    renderChapters();
+  }
+
+  function addChapter() {
+    const name = prompt("Enter chapter name:");
+    if (name) {
+      subjects[currentSubjectIndex].chapters.push({ name, flashcards: [] });
+      saveData();
+      renderChapters();
+    }
+  }
+
+  function renderChapters() {
+    chaptersList.innerHTML = "";
+    subjects[currentSubjectIndex].chapters.forEach((ch, i) => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <span>${ch.name}</span>
+        <div class="edit-delete">
+          <button onclick="editChapter(${i}); event.stopPropagation();">Edit</button>
+          <button onclick="deleteChapter(${i}); event.stopPropagation();">Delete</button>
+        </div>
+      `;
+      div.onclick = () => openChapter(i);
+      chaptersList.appendChild(div);
+    });
+  }
+
+  function editChapter(i) {
+    const newName = prompt("Edit chapter name:", subjects[currentSubjectIndex].chapters[i].name);
+    if (newName) {
+      subjects[currentSubjectIndex].chapters[i].name = newName;
+      saveData();
+      renderChapters();
+    }
+  }
+
+  function deleteChapter(i) {
+    if (confirm("Delete this chapter and all its flashcards?")) {
+      subjects[currentSubjectIndex].chapters.splice(i, 1);
+      saveData();
+      renderChapters();
+    }
+  }
+
+  // -------- FLASHCARDS ----------
+  function openChapter(index) {
+    currentChapterIndex = index;
+    document.getElementById("chapterTitle").textContent =
+      subjects[currentSubjectIndex].chapters[index].name + " — Flashcards";
+    chaptersPage.classList.add("hidden");
+    flashcardsPage.classList.remove("hidden");
+    renderFlashcards();
+  }
+
+  function renderFlashcards() {
+    flashcardsList.innerHTML = "";
+    const flashcards = subjects[currentSubjectIndex].chapters[currentChapterIndex].flashcards;
+    flashcards.forEach((card, i) => {
+      const div = document.createElement("div");
+      div.className = "flashcard";
+      div.innerHTML = `
+        <div class="flashcard-question">${card.q}</div>
+        <div class="flashcard-answer">${card.a}</div>
+        <div class="edit-delete">
+          <button onclick="editFlashcard(${i}); event.stopPropagation();">Edit</button>
+          <button onclick="deleteFlashcard(${i}); event.stopPropagation();">Delete</button>
+        </div>
+      `;
+      div.onclick = () => div.classList.toggle("flipped");
+      flashcardsList.appendChild(div);
+    });
+  }
+
+  function addFlashcard() {
+    const q = prompt("Enter question:");
+    const a = prompt("Enter answer:");
+    if (q && a) {
+      subjects[currentSubjectIndex].chapters[currentChapterIndex].flashcards.push({ q, a });
+      saveData();
+      renderFlashcards();
+    }
+  }
+
+  function editFlashcard(i) {
+    const card = subjects[currentSubjectIndex].chapters[currentChapterIndex].flashcards[i];
+    const q = prompt("Edit question:", card.q);
+    const a = prompt("Edit answer:", card.a);
+    if (q && a) {
+      subjects[currentSubjectIndex].chapters[currentChapterIndex].flashcards[i] = { q, a };
+      saveData();
+      renderFlashcards();
+    }
+  }
+
+  function deleteFlashcard(i) {
+    if (confirm("Delete this flashcard?")) {
+      subjects[currentSubjectIndex].chapters[currentChapterIndex].flashcards.splice(i, 1);
+      saveData();
+      renderFlashcards();
+    }
+  }
+
+  // -------- NAVIGATION ----------
+  function showChapters() {
+    flashcardsPage.classList.add("hidden");
+    chaptersPage.classList.remove("hidden");
+    renderChapters();
+  }
+
+  function goHome() {
+    chaptersPage.classList.add("hidden");
+    flashcardsPage.classList.add("hidden");
+    subjectsPage.classList.remove("hidden");
+    renderSubjects();
+  }
+
+  renderSubjects();
+</script>
+</body>
+</html>
